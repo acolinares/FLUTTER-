@@ -1,0 +1,160 @@
+// Gives us Flutter's ready-made widgets (Scaffold, AppBar, Text, buttons...).
+import 'package:material_ui/material_ui.dart';
+
+// App starts here. runApp() shows the first widget (MyApp).
+void main() => runApp(const MyApp());
+
+// ═════════════════════════════════════════════
+// APP SETUP
+// ═════════════════════════════════════════════
+// The root of the app.
+// TRY: change "home:" to choose which screen opens first.
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false, // hides the red DEBUG banner
+      home: SignUpPage(), // <- the first screen
+    );
+  }
+}
+
+//SIGN UP PAGE 
+class SignUpPage extends StatefulWidget {
+  const SignUpPage({super.key});
+
+  @override
+  State<SignUpPage> createState() => _SignUpPageState();
+}
+
+class _SignUpPageState extends State<SignUpPage> {
+  // Handle to the Form below. It lets the submit button
+  // check ALL the fields at once with validate().
+  final _formkey = GlobalKey<FormState>();
+  final _usernameController = TextEditingController();
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+ 
+    return Scaffold(
+      // Top bar. Flutter adds the back arrow automatically.
+      appBar: AppBar(
+        title: const Text("Student Login"),
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(20), // space around the form
+        child: Form(
+          key: _formkey, // connects this Form to the key above
+          // ListView = scrollable vertical list (good when keyboard opens).
+          child: ListView(
+            children: [
+              // FIELD 1: username
+              // validator runs when validate() is called.
+              // Return a message = error (shown in red).
+              // Return null      = the field is okay.
+              // TRY: add more rules, e.g. if (value.length < 3) return "Too short";
+              TextFormField(
+                controller: _usernameController,
+                decoration: const InputDecoration(labelText: "Username"),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Username is required.";
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16), // gap between fields
+
+              // FIELD 2: password
+              // obscureText: true hides the typed text as dots.
+              // TRY: copy this whole block to add a new field, then
+              //      change labelText and the error message.
+              TextFormField(
+                decoration: const InputDecoration(labelText: "Password"),
+                obscureText: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Password is required.";
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // SUBMIT BUTTON
+              // validate() returns true only if EVERY field passes.
+              // If a field is empty, the red errors show instead.
+              // The message changes depending on login or sign up.
+              // TRY: change the messages or backgroundColor.
+              ElevatedButton(
+                onPressed: () {
+                  if (_formkey.currentState!.validate()) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (context) => ResultPage(
+                          username: _usernameController.text,
+                        ),
+                      ),
+                    );
+                  }
+                },
+              child: const Text("Login"), // button text: "Login" or "Sign up"
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ResultPage extends StatelessWidget {
+  const ResultPage({super.key, required this.username});
+
+  final String username;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Student Profile")),
+      body: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Welcome,",
+                textAlign: TextAlign.left,
+                style: TextStyle(fontSize: 16),
+              ),
+              Text(
+                username,
+                textAlign: TextAlign.left,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Text(
+                "BSIT student",
+                textAlign: TextAlign.left,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

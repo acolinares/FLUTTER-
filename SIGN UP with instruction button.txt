@@ -1,0 +1,100 @@
+// Gives us Flutter's ready-made widgets (Scaffold, AppBar, Text, buttons...).
+import 'package:flutter/material.dart';
+
+// App starts here. runApp() shows the first widget (MyApp).
+void main() => runApp(const MyApp());
+
+// ═════════════════════════════════════════════
+// APP SETUP
+// ═════════════════════════════════════════════
+// The root of the app.
+// TRY: change "home:" to choose which screen opens first.
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false, // hides the red DEBUG banner
+      home: SignUpPage(), // <- the first screen
+    );
+  }
+}
+
+// ═════════════════════════════════════════════
+// SIGN UP PAGE
+// ═════════════════════════════════════════════
+// (SignUpPage + _SignUpPageState always go together as a pair.)
+class SignUpPage extends StatefulWidget {
+  const SignUpPage({super.key});
+
+  @override
+  State<SignUpPage> createState() => _SignUpPageState();
+}
+
+class _SignUpPageState extends State<SignUpPage> {
+  // Helper: shows a popup message at the bottom of the screen.
+  // Both buttons call this directly, so no validation is needed.
+  // TRY: add backgroundColor: Colors.green inside SnackBar(...).
+  void showSnackbar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // Top bar.
+      appBar: AppBar(title: const Text("Sign Up")),
+      body: Padding(
+        padding: const EdgeInsets.all(20), // space around the form
+        // ListView = scrollable vertical list (good when keyboard opens).
+        child: ListView(
+          children: [
+            // FIELD 1: full name
+            // No validator, so this field is allowed to stay empty.
+            TextFormField(
+              decoration: const InputDecoration(labelText: "Full Name"),
+            ),
+            const SizedBox(height: 16), // gap between fields
+
+            // FIELD 2: username
+            // TRY: copy this whole block to add a new field, then
+            //      change labelText.
+            TextFormField(
+              decoration: const InputDecoration(labelText: "Username"),
+            ),
+            const SizedBox(height: 16),
+
+            // FIELD 3: password
+            // obscureText: true hides the typed text as dots.
+            TextFormField(
+              decoration: const InputDecoration(labelText: "Password"),
+              obscureText: true,
+            ),
+            const SizedBox(height: 16),
+
+            // SIGN UP BUTTON
+            // Calls showSnackbar() directly, even if the fields are empty.
+            // TRY: change the message.
+            ElevatedButton(
+              onPressed: () => showSnackbar("Sign-up button pressed."),
+              child: const Text("Sign Up"), // button text
+            ),
+            const SizedBox(height: 12),
+
+            // INSTRUCTIONS BUTTON
+            // Same idea: shows the instructions message.
+            ElevatedButton(
+              onPressed: () => showSnackbar(
+                "Type your full name, then choose a username and password.",
+              ),
+              child: const Text("Instructions"),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

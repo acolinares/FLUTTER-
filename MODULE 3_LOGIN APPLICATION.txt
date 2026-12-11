@@ -1,0 +1,184 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MyApp());
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  Widget spacerV(double height) => SizedBox(height: height);
+
+  void showSnackbar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("My First Profile Application"),
+        leading: IconButton(
+          icon: const Icon(Icons.account_circle),
+          onPressed: () => showSnackbar("Leading Icon"),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () => showSnackbar("Access Time"),
+            icon: const Icon(Icons.access_time),
+          ),
+          IconButton(
+            onPressed: () => showSnackbar("Mobile Data"),
+            icon: const Icon(Icons.g_mobiledata),
+          ),
+        ],
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              spacerV(20),
+              Image.asset(
+                'lib/images/angel.jpg',
+                width: 200,
+                height: 200,
+                fit: BoxFit.contain,
+              ),
+              spacerV(30),
+              const Text(
+                "Welcome to Angel's Profile",
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Text(
+                "The first profile application created by Angel",
+              ),
+              spacerV(50),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              const AccountPage(isLogin: true),
+                        ),
+                      );
+                    },
+                    child: const Text("Login"),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AccountPage extends StatefulWidget {
+  final bool isLogin;
+  const AccountPage({super.key, required this.isLogin});
+
+  @override
+  State<AccountPage> createState() => _AccountPageState();
+}
+
+class _AccountPageState extends State<AccountPage> {
+  final _formkey = GlobalKey<FormState>();
+
+  @override
+  Widget build(BuildContext context) {
+    final title = widget.isLogin ? "Login" : "Sign up";
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+
+      ),
+
+  body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _formkey,
+          child: ListView(
+            children: [
+              //field 1 username
+              TextFormField(
+                decoration: const InputDecoration(labelText: "Username"),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Please enter your username";
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              //field 2 password
+              TextFormField(
+                decoration: const InputDecoration(labelText: "Password"),
+                obscureText: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Please enter your password";
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),       
+
+              //submit button
+              ElevatedButton(
+                onPressed: () {
+                  if (_formkey.currentState!.validate()) {
+                    const message = "Successfully logged in!";
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                       content: Text(message),
+                       backgroundColor: Colors.green,
+
+                      ),
+                    );
+                  }
+                },
+                child: Text(title),
+              ), 
+            ],
+          ),
+        ),  
+      ),
+    );
+  }
+}
+
+
+
+            

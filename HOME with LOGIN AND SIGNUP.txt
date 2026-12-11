@@ -1,0 +1,353 @@
+// Gives us Flutter's ready-made widgets (Scaffold, AppBar, Text, buttons...).
+import 'package:flutter/material.dart';
+
+// App starts here. runApp() shows the first widget (MyApp).
+void main() => runApp(const MyApp());
+
+// ═════════════════════════════════════════════
+// APP SETUP
+// ═════════════════════════════════════════════
+// The root of the app.
+// TRY: change "home:" to choose which screen opens first.
+//      home: HomePage()                    -> profile page first
+//      home: AccountPage(isLogin: true)    -> login page first
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false, // hides the red DEBUG banner
+      home: HomePage(), // <- the first screen
+    );
+  }
+}
+
+// ═════════════════════════════════════════════
+// HOME PAGE
+// ═════════════════════════════════════════════
+// The profile screen: top bar, picture, texts, and the
+// Login / Sign Up buttons.
+// (HomePage + _HomePageState always go together as a pair.)
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  // Helper: an empty box used as vertical space, e.g. spacerV(20).
+  // TRY: change the numbers in the spacerV(...) calls below to
+  //      move things closer together or farther apart.
+  Widget spacerV(double height) => SizedBox(height: height);
+
+  // Helper: shows a popup message at the bottom of the screen.
+  // TRY: change Colors.red to another color.
+  void showSnackbar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Scaffold = the basic page layout (top bar + body).
+    return Scaffold(
+      // ── TOP BAR ──
+      // TRY: change the title text, or the icons (Icons.xxx).
+      appBar: AppBar(
+        title: const Text("My First Profile Application"),
+        // Icon on the LEFT of the bar.
+        leading: IconButton(
+          icon: const Icon(Icons.account_circle),
+          onPressed: () => showSnackbar("Leading Icon"),
+        ),
+        // Icons on the RIGHT of the bar.
+        actions: [
+          IconButton(
+            onPressed: () => showSnackbar("Access Time"),
+            icon: const Icon(Icons.access_time),
+          ),
+          IconButton(
+            onPressed: () => showSnackbar("Mobile Data"),
+            icon: const Icon(Icons.g_mobiledata),
+          ),
+        ],
+      ),
+
+      // ── BODY ──
+      // Center -> scrollable -> Column (stacks items top to bottom).
+      body: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              spacerV(20),
+
+              // Profile picture.
+              // The path must match the file location AND be listed
+              // under "assets:" in pubspec.yaml.
+              // TRY: change width/height, or fit: BoxFit.cover.
+              Image.asset(
+                'lib/images/angel.jpg',
+                width: 200,
+                height: 200,
+                fit: BoxFit.contain,
+              ),
+              spacerV(30),
+
+              // Heading text.
+              // TRY: change fontSize, color, or fontWeight.
+              const Text(
+                "Welcome to Angel's Profile",
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              // Subtitle text.
+              const Text(
+                "The first profile application created by Angel",
+              ),
+              spacerV(50),
+
+              // Row = places the buttons side by side.
+              // spaceAround spreads them out evenly.
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  // LOGIN BUTTON
+                  // Navigator.push opens a new screen on top of this one.
+                  // isLogin: true -> AccountPage shows in Login mode.
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              const AccountPage(isLogin: true),
+                        ),
+                      );
+                    },
+                    child: const Text("Login"),
+                  ),
+
+                  // SIGN UP BUTTON
+                  // NOTE: this currently says isLogin: true, so it opens
+                  // the LOGIN version. To get the Sign Up version,
+                  // change it to isLogin: false.
+                  // TRY: or point builder to your own SignUpPage() later.
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+builder: (context) => const SignUpPage(),
+                        ),
+                      );
+                    },
+                    child: const Text("Sign Up"),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ═════════════════════════════════════════════
+// ACCOUNT PAGE (Login / Sign Up form)
+// ═════════════════════════════════════════════
+// One page that works as both Login and Sign Up,
+// depending on the isLogin value it receives:
+//   isLogin: true  -> "Login"
+//   isLogin: false -> "Sign up"
+class AccountPage extends StatefulWidget {
+  final bool isLogin; // the setting passed in from the buttons
+  const AccountPage({super.key, required this.isLogin});
+
+  @override
+  State<AccountPage> createState() => _AccountPageState();
+}
+
+class _AccountPageState extends State<AccountPage> {
+  // Handle to the Form below. It lets the submit button
+  // check ALL the fields at once with validate().
+  final _formkey = GlobalKey<FormState>();
+
+  @override
+  Widget build(BuildContext context) {
+    // Shorthand if/else: if isLogin is true -> "Login", else "Sign up".
+    // widget.isLogin reads the value from the AccountPage class above.
+    final title = widget.isLogin ? "Login" : "Sign up";
+
+    return Scaffold(
+      // Top bar. Flutter adds the back arrow automatically.
+      appBar: AppBar(
+        title: Text(title),
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(20), // space around the form
+        child: Form(
+          key: _formkey, // connects this Form to the key above
+          // ListView = scrollable vertical list (good when keyboard opens).
+          child: ListView(
+            children: [
+              // FIELD 1: username
+              // validator runs when validate() is called.
+              // Return a message = error (shown in red).
+              // Return null      = the field is okay.
+              // TRY: add more rules, e.g. if (value.length < 3) return "Too short";
+              TextFormField(
+                decoration: const InputDecoration(labelText: "Username"),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Please enter your username";
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16), // gap between fields
+
+              // FIELD 2: password
+              // obscureText: true hides the typed text as dots.
+              // TRY: copy this whole block to add a new field, then
+              //      change labelText and the error message.
+              TextFormField(
+                decoration: const InputDecoration(labelText: "Password"),
+                obscureText: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Please enter your password";
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // SUBMIT BUTTON
+              // validate() returns true only if EVERY field passes.
+              // If a field is empty, the red errors show instead.
+              // The message changes depending on login or sign up.
+              // TRY: change the messages or backgroundColor.
+              ElevatedButton(
+                onPressed: () {
+                  if (_formkey.currentState!.validate()) {
+                    final message = widget.isLogin
+                        ? "Login successful"
+                        : "Sign up successful";
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(message),
+                        backgroundColor: Colors.green,
+                      ),
+                    );
+                  }
+                },
+                child: Text(title), // button text: "Login" or "Sign up"
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+//SIGN UP PAGE 
+class SignUpPage extends StatefulWidget {
+  const SignUpPage({super.key});
+
+  @override
+  State<SignUpPage> createState() => _SignUpPageState();
+}
+
+class _SignUpPageState extends State<SignUpPage> {
+  // Handle to the Form below. It lets the submit button
+  // check ALL the fields at once with validate().
+  final _formkey = GlobalKey<FormState>();
+
+  @override
+  Widget build(BuildContext context) {
+ 
+    return Scaffold(
+      // Top bar. Flutter adds the back arrow automatically.
+      appBar: AppBar(
+        title: const Text("Sign Up"),
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(20), // space around the form
+        child: Form(
+          key: _formkey, // connects this Form to the key above
+          // ListView = scrollable vertical list (good when keyboard opens).
+          child: ListView(
+            children: [
+              // FIELD 1: username
+              // validator runs when validate() is called.
+              // Return a message = error (shown in red).
+              // Return null      = the field is okay.
+              // TRY: add more rules, e.g. if (value.length < 3) return "Too short";
+              TextFormField(
+                decoration: const InputDecoration(labelText: "Enter a username"),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Please enter your username";
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16), // gap between fields
+
+              // FIELD 2: password
+              // obscureText: true hides the typed text as dots.
+              // TRY: copy this whole block to add a new field, then
+              //      change labelText and the error message.
+              TextFormField(
+                decoration: const InputDecoration(labelText: "Password"),
+                obscureText: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Please enter your password";
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // SUBMIT BUTTON
+              // validate() returns true only if EVERY field passes.
+              // If a field is empty, the red errors show instead.
+              // The message changes depending on login or sign up.
+              // TRY: change the messages or backgroundColor.
+              ElevatedButton(
+                onPressed: () {
+                  if (_formkey.currentState!.validate()) {
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                         content: const Text("Sign up successful"),
+                        backgroundColor: Colors.green,
+                      ),
+                    );
+                  }
+                },
+              child: const Text("Sign Up"), // button text: "Login" or "Sign up"
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

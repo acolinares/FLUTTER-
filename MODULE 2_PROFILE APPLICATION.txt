@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+
+// Starting the application
+void main() => runApp(const MyApp());
+
+// Application setup
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: HomePage(),
+    );
+  }
+}
+
+// Interactive screen
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+// State for HomePage
+class _HomePageState extends State<HomePage> {
+  Widget spacerV(double h) {
+    return SizedBox(height: h);
+  }
+
+  void showSnackbar(String msg) {
+    final snackBar = SnackBar(
+      content: Text(msg),
+      backgroundColor: Colors.red,
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("My First Profile Application"),
+        leading: IconButton(
+          icon: const Icon(Icons.account_circle),
+          onPressed: () => showSnackbar("Leading Icon"),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () => showSnackbar("Access Time"),
+            icon: const Icon(Icons.access_time),
+          ),
+          IconButton(
+            onPressed: () => showSnackbar("Mobile Data"),
+            icon: const Icon(Icons.g_mobiledata),
+          ),
+        ],
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              spacerV(20),
+
+              Image.asset(
+                'lib/images/angel.jpeg',
+                width: 200,
+                height: 200,
+                fit: BoxFit.contain,
+              ),
+
+              spacerV(30),
+
+              const Text(
+                "Welcome to Angel's Profile",
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const Text(
+                "The first profile application created by Angel",
+              ),
+
+              spacerV(50),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  ElevatedButton(
+                    onPressed: () => showSnackbar("Elevated Button"),
+                    child: const Text("Elevated Button"),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => showSnackbar("Outlined Button"),
+                    child: const Text("Outlined Button"),
+                  ),
+                  TextButton(
+                    onPressed: () => showSnackbar("Text Button"),
+                    child: const Text("Text Button"),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
